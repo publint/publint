@@ -90,10 +90,12 @@ export function isGitUrl(url) {
 export function isShorthandGitHubOrGitLabUrl(url) {
   const tokens = url.match(GIT_URL_RE)
   if (tokens && (url.includes('://') || url.includes('@'))) {
-    const host = tokens[2]
+    const host = tokens[2].toLowerCase()
     const path = tokens[4]
 
-    if (/(github|gitlab)/.test(host)) {
+    // Match the host exactly, so lookalikes such as `notgithub.com` or
+    // `github.com.example.com` are not treated as GitHub/GitLab.
+    if (/^(www\.)?(github|gitlab)\.com$/.test(host)) {
       return !url.startsWith('git+') || !path.endsWith('.git')
     }
   }
@@ -108,9 +110,9 @@ export function isDeprecatedGitHubGitUrl(url) {
   const tokens = url.match(GIT_URL_RE)
   if (tokens) {
     const protocol = tokens[1]
-    const host = tokens[2]
+    const host = tokens[2].toLowerCase()
 
-    if (/github/.test(host) && protocol === 'git') {
+    if (/^(www\.)?github\.com$/.test(host) && protocol === 'git') {
       return true
     }
   }

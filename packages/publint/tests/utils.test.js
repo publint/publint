@@ -214,7 +214,11 @@ test('isGitUrl', () => {
 
 test('isDeprecatedGitHubGitUrl', () => {
   expect(isDeprecatedGitHubGitUrl('git://github.com/user/project.git')).toEqual(true)
+  expect(isDeprecatedGitHubGitUrl('git://GitHub.com/user/project.git')).toEqual(true)
+  expect(isDeprecatedGitHubGitUrl('git://www.github.com/user/project.git')).toEqual(true)
   expect(isDeprecatedGitHubGitUrl('https://github.com/user/project')).toEqual(false)
+  expect(isDeprecatedGitHubGitUrl('git://notgithub.com/user/project.git')).toEqual(false)
+  expect(isDeprecatedGitHubGitUrl('git://github.com.example.com/user/project.git')).toEqual(false)
 })
 
 test('isShorthandGitHubOrGitLabUrl', () => {
@@ -228,8 +232,14 @@ test('isShorthandGitHubOrGitLabUrl', () => {
   expect(f('https://gitlab.com/user/project.git')).toEqual(true)
   expect(f('git@gitlab.com:user/project.git')).toEqual(true)
 
+  expect(f('https://GitHub.com/user/project')).toEqual(true)
+  expect(f('https://www.github.com/user/project')).toEqual(true)
+  expect(f('https://www.gitlab.com/user/project')).toEqual(true)
   expect(f('https://bitbucket.com/user/project')).toEqual(false)
   expect(f('https://example.com')).toEqual(false)
+  expect(f('https://notgithub.com/user/project')).toEqual(false)
+  expect(f('https://github.com.example.com/user/project')).toEqual(false)
+  expect(f('https://my-gitlab.example.com/user/project')).toEqual(false)
 })
 
 test('isShortHandRepositoryUrl', () => {
