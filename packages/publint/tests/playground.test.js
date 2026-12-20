@@ -213,6 +213,8 @@ testFixture('types-exports-resolution-custom-conditions', [
   'USE_SIDE_EFFECTS',
 ])
 
+testFixture('types-raw-ts', [])
+
 testFixture('types-exports-versioned', [])
 
 testFixture('types-versions', [])

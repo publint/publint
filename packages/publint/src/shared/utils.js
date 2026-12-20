@@ -324,7 +324,7 @@ export function isFilePathLintable(filePath) {
  * @param {string} filePath
  */
 export function isFilePathRawTs(filePath) {
-  return (filePath.endsWith('.ts') && !filePath.endsWith('.d.ts')) || filePath.endsWith('.tsx')
+  return /\.(?:[mc]?ts|tsx)$/.test(filePath) && !/\.d\.[mc]?ts$/.test(filePath)
 }
 
 const COMMON_CONDITIONS = [

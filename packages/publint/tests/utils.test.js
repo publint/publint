@@ -10,6 +10,7 @@ import {
   isDeprecatedGitHubGitUrl,
   isFileContentLintable,
   isFilePathLintable,
+  isFilePathRawTs,
   isGitUrl,
   isShorthandGitHubOrGitLabUrl,
   isShorthandRepositoryUrl,
@@ -73,6 +74,17 @@ test('isFilePathLintable', () => {
   expect(isFilePathLintable('foo.ts')).toEqual(false)
   expect(isFilePathLintable('foo.ts.js')).toEqual(true)
   expect(isFilePathLintable('foo.js.ts')).toEqual(false)
+})
+
+test('isFilePathRawTs', () => {
+  expect(isFilePathRawTs('foo.ts')).toEqual(true)
+  expect(isFilePathRawTs('foo.tsx')).toEqual(true)
+  expect(isFilePathRawTs('foo.mts')).toEqual(true)
+  expect(isFilePathRawTs('foo.cts')).toEqual(true)
+  expect(isFilePathRawTs('foo.d.ts')).toEqual(false)
+  expect(isFilePathRawTs('foo.d.mts')).toEqual(false)
+  expect(isFilePathRawTs('foo.d.cts')).toEqual(false)
+  expect(isFilePathRawTs('foo.js')).toEqual(false)
 })
 
 test('isFileContentLintable', () => {
