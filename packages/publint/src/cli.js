@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import sade from 'sade'
 import c from 'picocolors'
 import { publint } from './index-node.js'
-import { formatMessage } from './shared/message.js'
+import { formatHumanMessages, getReporter } from './node/reporter.js'
 import { createPromiseQueue } from './shared/utils.js'
 
 const version = createRequire(import.meta.url)('../package.json').version
@@ -25,8 +25,16 @@ cli
   .command('run [path]', 'Lint a directory or tarball file path (defaults to current directory)', {
     default: true,
   })
+  .option('--output', `Output format ('human' | 'junit')`, 'human')
   .action(async (runPath, opts) => {
     opts = normalizeOpts(opts)
+
+    const reporter = getReporter(opts.output)
+    if (!reporter) {
+      console.error(c.red(`Unknown output format: ${opts.output}. Expected 'human' or 'junit'.`))
+      process.exit(1)
+    }
+    const logError = reporter.logProgress ? console.log : console.error
 
     // If a path is passed, see if it's a path to a file (likely the tarball file)
     let isTarballFilePassed = false
@@ -50,7 +58,7 @@ cli
           ),
         }
       } catch (err) {
-        console.log(c.red(`Unable to unpack the tarball at ${runPath}: `) + err)
+        logError(c.red(`Unable to unpack the tarball at ${runPath}: `) + err)
         process.exit(1)
       }
       pkgName = runPath
@@ -60,13 +68,14 @@ cli
     else {
       pkgDir = runPath ? path.resolve(runPath) : process.cwd()
       const pkg = await getPackageJson(pkgDir).catch(() => {
-        console.log(c.red(`Unable to read package.json at ${pkgDir}`))
+        logError(c.red(`Unable to read package.json at ${pkgDir}`))
         process.exit(1)
       })
       pkgName = pkg.pkgName
     }
 
-    console.log(`Running ${c.bold(`publint v${version}`)} for ${c.bold(pkgName)}...`)
+    const ctx = { version, pkgName }
+    reporter.start?.(ctx).forEach((l) => console.log(l))
 
     const { messages, pkg } = await publint({
       pkgDir,
@@ -74,12 +83,13 @@ cli
       strict: opts.strict,
       pack: opts.pack,
       // @ts-expect-error internal property to log packing progress
-      _log: true,
+      _log: reporter.logProgress,
     })
-    if (messages.length === 0) {
-      console.log(c.bold(c.green('All good!')))
-    } else {
-      formatMessages(messages, pkg).forEach((l) => console.log(l))
+
+    reporter.report(messages, pkg, ctx).forEach((l) => console.log(l))
+
+    if (messages.some((m) => m.type === 'error')) {
+      process.exitCode = 1
     }
   })
 
@@ -163,11 +173,14 @@ cli
               // Otherwise if it's a local-linked dependency, we use the pack option.
               pack: depDir.includes('node_modules') ? false : opts.pack,
             })
-            const logs = formatMessages(messages, depPkgJson)
+            const logs = formatHumanMessages(messages, depPkgJson)
             if (messages.length > 0) {
               logs.unshift(c.bold(`${c.red('x')} ${depPkgName}`))
               logs.push('') // insert new line so easier to read
               hasMessages = true
+              if (messages.some((m) => m.type === 'error')) {
+                process.exitCode = 1
+              }
             }
 
             log = () => {
@@ -214,37 +227,6 @@ async function getPackageJson(pkgDir) {
   /** @type {string} */
   const pkgName = pkgJson.name || path.basename(pkgDir)
   return { pkgName, pkgJson }
-}
-
-/**
- *
- * @param {import('./index.d.ts').Message[]} messages
- * @param {any} pkgJson
- */
-function formatMessages(messages, pkgJson) {
-  /** @type {string[]} */
-  const logs = []
-
-  const errors = messages.filter((v) => v.type === 'error')
-  if (errors.length) {
-    logs.push(c.bold(c.red('Errors:')))
-    errors.forEach((m, i) => logs.push(c.dim(`${i + 1}. `) + formatMessage(m, pkgJson)))
-    process.exitCode = 1
-  }
-
-  const warnings = messages.filter((v) => v.type === 'warning')
-  if (warnings.length) {
-    logs.push(c.bold(c.yellow('Warnings:')))
-    warnings.forEach((m, i) => logs.push(c.dim(`${i + 1}. `) + formatMessage(m, pkgJson)))
-  }
-
-  const suggestions = messages.filter((v) => v.type === 'suggestion')
-  if (suggestions.length) {
-    logs.push(c.bold(c.blue('Suggestions:')))
-    suggestions.forEach((m, i) => logs.push(c.dim(`${i + 1}. `) + formatMessage(m, pkgJson)))
-  }
-
-  return logs
 }
 
 /** @type {import('pnpapi')} */

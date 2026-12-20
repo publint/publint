@@ -5,6 +5,12 @@ title: CLI
 <script setup>
 const options = [
   {
+    flag: '--output',
+    type: `'human' | 'junit'`,
+    default: `'human'`,
+    description: 'Output format. JUnit writes XML to standard output for CI reports.',
+  },
+  {
     flag: '--level',
     type: `'suggestion' | 'warning' | 'error'`,
     default: `'suggestion'`,
@@ -76,6 +82,9 @@ publint --level warning
 
 # Treat warnings as errors
 publint --strict
+
+# Write a JUnit report for CI
+publint --output junit > publint.xml
 
 # Use a specific package manager to pack the package (default auto-detects)
 publint --pack npm
