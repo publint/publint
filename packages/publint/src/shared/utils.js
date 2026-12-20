@@ -578,5 +578,8 @@ export function replaceLast(str, search, replace) {
  * @param {string} code
  */
 export function startsWithShebang(code) {
-  return /^#!\s*\/usr\/bin\/env/.test(code)
+  // A shebang names an absolute interpreter path, e.g. `#!/usr/bin/env node`
+  // or directly `#!/usr/bin/node`. Only spaces and tabs may precede the path,
+  // so a newline after `#!` does not count as a shebang.
+  return /^#![ \t]*\/\S+/.test(code)
 }

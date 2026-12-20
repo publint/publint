@@ -262,6 +262,8 @@ testFixture('invalid-repository-value-object-deprecated-no-type', [
 
 testFixture('bin-file-missing-shebang', ['BIN_FILE_NOT_EXECUTABLE'])
 
+testFixture('bin-file-direct-shebang', [])
+
 testFixture('bin-file-not-lintable', [])
 
 testFixture('imports-external-package', [])

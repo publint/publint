@@ -15,6 +15,7 @@ import {
   isShorthandRepositoryUrl,
   stripComments,
   hasEsModuleAndExportsDefault,
+  startsWithShebang,
 } from '../src/shared/utils.js'
 import { createNodeVfs } from '../src/node/vfs-node.js'
 
@@ -302,4 +303,21 @@ test('getAdjacentDtsPath', () => {
   expect(getAdjacentDtsPath('foo.jsx')).toEqual('foo.d.ts')
   expect(getAdjacentDtsPath('foo.test.js')).toEqual('foo.test.d.ts')
   expect(getAdjacentDtsPath('path/foo.js')).toEqual('path/foo.d.ts')
+})
+
+test('startsWithShebang', () => {
+  expect(startsWithShebang('#!/usr/bin/env node\nconsole.log(1)')).toEqual(true)
+  expect(startsWithShebang('#!/usr/bin/env -S node --flag\n')).toEqual(true)
+  expect(startsWithShebang('#!/usr/bin/node\nconsole.log(1)')).toEqual(true)
+  expect(startsWithShebang('#!/bin/sh\n')).toEqual(true)
+  expect(startsWithShebang('#!/opt/homebrew/bin/node\n')).toEqual(true)
+  expect(startsWithShebang('#! /usr/bin/node\n')).toEqual(true)
+  expect(startsWithShebang('#!\t/usr/bin/node\n')).toEqual(true)
+
+  expect(startsWithShebang('console.log(1)')).toEqual(false)
+  expect(startsWithShebang('#!node\n')).toEqual(false)
+  expect(startsWithShebang('#!./node\n')).toEqual(false)
+  expect(startsWithShebang('#!\n/usr/bin/env node\n')).toEqual(false)
+  expect(startsWithShebang('#!/\n')).toEqual(false)
+  expect(startsWithShebang('\n#!/usr/bin/env node\n')).toEqual(false)
 })
