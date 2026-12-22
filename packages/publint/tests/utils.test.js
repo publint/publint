@@ -15,6 +15,7 @@ import {
   isShorthandRepositoryUrl,
   stripComments,
   hasEsModuleAndExportsDefault,
+  resolveExports,
 } from '../src/shared/utils.js'
 import { createNodeVfs } from '../src/node/vfs-node.js'
 
@@ -302,4 +303,31 @@ test('getAdjacentDtsPath', () => {
   expect(getAdjacentDtsPath('foo.jsx')).toEqual('foo.d.ts')
   expect(getAdjacentDtsPath('foo.test.js')).toEqual('foo.test.d.ts')
   expect(getAdjacentDtsPath('path/foo.js')).toEqual('path/foo.d.ts')
+})
+
+test('resolveExports array fallback', () => {
+  // Node skips null, invalid, and non-matching entries in fallback arrays
+  expect(resolveExports([null, './x.js'], ['import'])).toEqual({
+    value: './x.js',
+    path: ['1'],
+  })
+  expect(resolveExports([{ browser: './b.js' }, './x.js'], ['import'])).toEqual({
+    value: './x.js',
+    path: ['1'],
+  })
+  expect(resolveExports(['x.js', './x.js'], ['import'])).toEqual({
+    value: './x.js',
+    path: ['1'],
+  })
+  expect(resolveExports([[null, './x.js']], ['import'])).toEqual({
+    value: './x.js',
+    path: ['0', '1'],
+  })
+  // a lone invalid entry is still returned so it can be linted
+  expect(resolveExports(['x.js'], ['import'])).toEqual({
+    value: 'x.js',
+    path: ['0'],
+  })
+  expect(resolveExports([null], ['import'])).toBeUndefined()
+  expect(resolveExports([], ['import'])).toBeUndefined()
 })

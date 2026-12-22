@@ -552,7 +552,17 @@ export function resolveExports(exportsValue, conditions, currentPath = []) {
   if (typeof exportsValue === 'string') {
     return { value: exportsValue, path: currentPath }
   } else if (Array.isArray(exportsValue)) {
-    return resolveExports(exportsValue[0], conditions, currentPath.concat('0'))
+    // Node tries each fallback entry in order, skipping `null`, invalid
+    // targets (not starting with `./`), and condition objects that do
+    // not match. Keep the last entry even if invalid so it can still
+    // be linted.
+    for (let i = 0; i < exportsValue.length; i++) {
+      const result = resolveExports(exportsValue[i], conditions, currentPath.concat(String(i)))
+      if (result && (result.value.startsWith('./') || i === exportsValue.length - 1)) {
+        return result
+      }
+    }
+    return undefined
   }
 
   for (const key in exportsValue) {
