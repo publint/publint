@@ -8,6 +8,9 @@ export default {
     dependencies: {
       '@test/file-reference': 'file:../test-2',
       '@test/link-reference': 'file:../test-2',
+      '@test/workspace-reference': 'workspace:*',
+      '@test/catalog-reference': 'catalog:',
+      '@test/jsr-reference': 'jsr:@test/jsr-reference@^1.0.0',
     },
   }),
   tests: {

@@ -162,7 +162,14 @@ export async function core({ pkgDir, vfs, level, strict, _packedFiles }) {
       for (const depName in rootPkg.dependencies) {
         /** @type {string} */
         const depVersion = rootPkg.dependencies[depName]
-        if (depVersion.startsWith('file:') || depVersion.startsWith('link:')) {
+        if (
+          typeof depVersion === 'string' &&
+          (depVersion.startsWith('file:') ||
+            depVersion.startsWith('link:') ||
+            depVersion.startsWith('workspace:') ||
+            depVersion.startsWith('catalog:') ||
+            depVersion.startsWith('jsr:'))
+        ) {
           messages.push({
             code: 'LOCAL_DEPENDENCY',
             args: {},

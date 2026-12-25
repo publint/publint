@@ -177,7 +177,7 @@ If the `"imports"` field value does not map to an external dependency, it should
 
 ### `LOCAL_DEPENDENCY` <RuleType type="error" />
 
-When a dependency with the `file:` or `link:` protocol is used, e.g. `file:../path/to/local/package`, this error is shown as it's likely to not work when installed by end-users. This helps prevent accidentally publishing a package that references local dependencies that were used for testing or debugging.
+When a dependency with the `file:`, `link:`, `workspace:`, `catalog:`, or `jsr:` protocol is used, e.g. `file:../path/to/local/package`, this error is shown as it's likely to not work when installed by end-users. This helps prevent accidentally publishing a package that references local dependencies that were used for testing or debugging, or package-manager-specific specifiers that were not rewritten to a version range before publishing.
 
 ### `MODULE_SHOULD_BE_ESM` <RuleType type="error" />
 
